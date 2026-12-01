@@ -16,14 +16,18 @@ function SheetClose(props: React.ComponentProps<typeof DialogPrimitive.Close>) {
 function SheetContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
-      {/* Radix portals to <body>, outside the `.admin-portal` scope, so the
-          theme vars must be re-scoped or bg-card/border resolve to nothing. */}
+      {/* Radix portals to <body>, outside the `.admin-portal` scope. The admin
+          theme only defines `--card` inside `.admin-portal`, but `@theme`
+          emits `--color-card: var(--card)` in `:root`, where `--card` is
+          undefined — so `bg-card` computes to nothing (transparent) here. The
+          wrapper re-scopes the remaining vars (border/muted…) while the panel
+          itself uses literal opaque colours so it can never be see-through. */}
       <div className="admin-portal">
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/30" />
         <DialogPrimitive.Content
           data-slot="sheet-content"
           className={cn(
-            "bg-card text-card-foreground fixed inset-y-0 right-0 z-50 flex w-full max-md:max-w-none max-w-md flex-col border-l shadow-xl outline-none",
+            "fixed inset-y-0 right-0 z-[60] flex w-full max-md:max-w-none max-w-md flex-col border-l bg-white text-gray-900 shadow-xl outline-none",
             className,
           )}
           {...props}

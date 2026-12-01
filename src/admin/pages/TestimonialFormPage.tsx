@@ -288,7 +288,7 @@ export default function TestimonialFormPage() {
               <CardDescription>Required fields are marked.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <div className="space-y-2">
                   <Label>Name</Label>
                   <Input
@@ -362,13 +362,13 @@ export default function TestimonialFormPage() {
               </div>
 
               <div className="space-y-2">
-                <Label className="flex items-center gap-2">
+                <Label className="flex items-center gap-2 max-lg:min-h-11 max-lg:pe-3">
                   Published
                   <input
                     type="checkbox"
                     checked={isPublished}
                     onChange={(e) => setIsPublished(e.target.checked)}
-                    className="rounded-md border text-primary ring-offset-background focus-visible:ring-ring focus-visible:ring-[3px] data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                    className="rounded-md border text-primary ring-offset-background focus-visible:ring-ring focus-visible:ring-[3px] data-[state=checked]:bg-primary data-[state=checked]:border-primary max-lg:size-5"
                   />
                 </Label>
                 <p className="text-xs text-muted-foreground">
@@ -428,6 +428,7 @@ export default function TestimonialFormPage() {
                   <div className="space-y-2">
                     <Label>Replace portrait</Label>
                     <input
+                      className="w-full md:w-auto"
                       type="file"
                       accept={ACCEPTED_TYPES.join(",")}
                       onChange={handleImageSelect}
@@ -435,7 +436,7 @@ export default function TestimonialFormPage() {
                       aria-label="Select testimonial portrait"
                     />
                     {selectedFile && (
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <img
                           src={filePreview!}
                           alt=""
@@ -474,12 +475,14 @@ export default function TestimonialFormPage() {
             </Card>
           )}
 
-          <div className="flex items-center justify-end gap-3">
-            <Button type="button" variant="outline" onClick={() => navigate("/admin/testimonials")}>
+          <div aria-hidden="true" className="h-20 md:hidden" />
+          <div className="flex items-center justify-end gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:border-t max-md:bg-card max-md:p-4 max-md:pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <Button type="button" variant="outline" className="max-md:flex-1" onClick={() => navigate("/admin/testimonials")}>
               Cancel
             </Button>
             <Button
               type="submit"
+              className="max-md:flex-1"
               disabled={saving || requiredMissing.length > 0}
             >
               {saving ? "Saving…" : isEdit ? "Save changes" : "Create testimonial"}

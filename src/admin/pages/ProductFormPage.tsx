@@ -458,7 +458,7 @@ export default function ProductFormPage() {
               <CardDescription>Required fields are marked.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 <div className="space-y-2">
                   <Label>Name</Label>
                   <Input
@@ -578,13 +578,13 @@ export default function ProductFormPage() {
                 </div>
 
               <div className="space-y-2">
-                <Label className="flex items-center gap-2">
+                <Label className="flex items-center gap-2 max-lg:min-h-11 max-lg:pe-3">
                   Active
                   <input
                     type="checkbox"
                     checked={isActive}
                     onChange={(e) => setIsActive(e.target.checked)}
-                    className="rounded-md border text-primary ring-offset-background focus-visible:ring-ring focus-visible:ring-[3px] data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                    className="rounded-md border text-primary ring-offset-background focus-visible:ring-ring focus-visible:ring-[3px] data-[state=checked]:bg-primary data-[state=checked]:border-primary max-lg:size-5"
                   />
                 </Label>
               </div>
@@ -605,12 +605,12 @@ export default function ProductFormPage() {
                 <p className="text-xs text-muted-foreground">Key / value pairs. Empty rows are ignored.</p>
                 <div className="space-y-2">
                   {specs.map((row, i) => (
-                    <div key={i} className="flex gap-2">
+                    <div key={i} className="flex flex-col gap-2 md:flex-row">
                       <Input
                         value={row.key}
                         onChange={(e) => updateSpecRow(i, "key", e.target.value)}
                         placeholder="Key"
-                        className="max-w-[35%]"
+                        className="w-full md:max-w-[35%]"
                       />
                       <Input
                         value={row.value}
@@ -621,7 +621,7 @@ export default function ProductFormPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="text-destructive"
+                        className="self-end text-destructive md:self-auto"
                         onClick={() => removeSpecRow(i)}
                         aria-label="Remove specification row"
                       >
@@ -651,7 +651,7 @@ export default function ProductFormPage() {
                   {images.length === 0 ? (
                     <p className="text-sm text-muted-foreground">No images yet.</p>
                   ) : (
-                    <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
                       {images.map((image) => {
                         const url = `${API_BASE}${image.image_path}`;
                         const isPrimary = image.id === primaryImage?.id;
@@ -666,7 +666,7 @@ export default function ProductFormPage() {
                             {isPrimary && (
                               <Badge className="absolute top-1 left-1 z-10">Primary</Badge>
                             )}
-                            <div className="flex gap-1">
+                            <div className="flex flex-wrap justify-center gap-1">
                               {!isPrimary && (
                                 <Button
                                   variant="outline"
@@ -696,6 +696,7 @@ export default function ProductFormPage() {
                   <div className="space-y-2">
                     <Label>Add images</Label>
                     <input
+                      className="w-full md:w-auto"
                       type="file"
                       multiple
                       accept={ACCEPTED_TYPES.join(",")}
@@ -752,12 +753,14 @@ export default function ProductFormPage() {
             </Card>
           )}
 
-          <div className="flex items-center justify-end gap-3">
-            <Button type="button" variant="outline" onClick={() => navigate("/admin/products")}>
+          <div aria-hidden="true" className="h-20 md:hidden" />
+          <div className="flex items-center justify-end gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:border-t max-md:bg-card max-md:p-4 max-md:pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <Button type="button" variant="outline" className="max-md:flex-1" onClick={() => navigate("/admin/products")}>
               Cancel
             </Button>
             <Button
               type="submit"
+              className="max-md:flex-1"
               disabled={saving || requiredMissing.length > 0}
             >
               {saving ? "Saving…" : isEdit ? "Save changes" : "Create product"}

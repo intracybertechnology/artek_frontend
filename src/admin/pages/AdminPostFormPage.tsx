@@ -444,7 +444,7 @@ export default function AdminPostFormPage() {
                 <CardDescription>Required fields are marked.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-5">
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                   <div className="space-y-2">
                     <Label>Title</Label>
                     <Input
@@ -540,13 +540,13 @@ export default function AdminPostFormPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="flex items-center gap-2">
+                  <Label className="flex items-center gap-2 max-lg:min-h-11 max-lg:pe-3">
                     Featured
                     <input
                       type="checkbox"
                       checked={featured}
                       onChange={(e) => setFeatured(e.target.checked)}
-                      className="rounded-md border text-primary ring-offset-background focus-visible:ring-ring focus-visible:ring-[3px] data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                      className="rounded-md border text-primary ring-offset-background focus-visible:ring-ring focus-visible:ring-[3px] data-[state=checked]:bg-primary data-[state=checked]:border-primary max-lg:size-5"
                     />
                   </Label>
                   <p className="text-xs text-muted-foreground">
@@ -631,7 +631,7 @@ export default function AdminPostFormPage() {
               <CardContent className="space-y-3">
                 {faqs.map((row, i) => (
                   <div key={i} className="border border-input rounded-lg p-3 space-y-2">
-                    <div className="flex gap-2">
+                    <div className="flex flex-col gap-2 md:flex-row">
                       <Input
                         value={row.question}
                         onChange={(e) => updateFaqRow(i, "question", e.target.value)}
@@ -731,7 +731,7 @@ export default function AdminPostFormPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <Button
                     variant="outline"
                     size="sm"
@@ -805,12 +805,14 @@ export default function AdminPostFormPage() {
               </div>
             )}
 
-            <div className="flex items-center justify-end gap-3">
-              <Button type="button" variant="outline" onClick={() => navigate("/admin/insights")}>
+            <div aria-hidden="true" className="h-20 md:hidden" />
+            <div className="flex items-center justify-end gap-3 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:border-t max-md:bg-card max-md:p-4 max-md:pb-[calc(1rem+env(safe-area-inset-bottom))]">
+              <Button type="button" variant="outline" className="max-md:flex-1" onClick={() => navigate("/admin/insights")}>
                 Cancel
               </Button>
               <Button
                 type="submit"
+                className="max-md:flex-1"
                 disabled={saving || allErrors.length > 0 || (isEdit && !hasChanges)}
               >
                 {saving ? "Saving…" : isEdit ? "Save changes" : "Create post"}

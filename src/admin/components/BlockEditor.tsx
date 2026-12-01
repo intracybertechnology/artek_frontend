@@ -436,7 +436,7 @@ export function BlockEditor({ blocks, onChange, onImageUpload, disabled }: Block
               <div className="space-y-3">
                 <div className="space-y-1">
                   <Label>Table header</Label>
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     {(block as EditableTableBlock).head.map((h, j) => (
                       <Input
                         key={j}
@@ -444,7 +444,7 @@ export function BlockEditor({ blocks, onChange, onImageUpload, disabled }: Block
                         onChange={(e) => updateTableHead(i, j, e.target.value)}
                         placeholder="Column header"
                         disabled={disabled}
-                        className="min-w-0 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs"
+                        className="min-w-0 max-lg:flex-1 max-lg:min-w-24 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs"
                       />
                     ))}
                     <Button
@@ -471,7 +471,7 @@ export function BlockEditor({ blocks, onChange, onImageUpload, disabled }: Block
                 <div className="space-y-1">
                   <Label>Rows</Label>
                   {(block as EditableTableBlock).rows.map((row, r) => (
-                    <div key={r} className="flex gap-2">
+                    <div key={r} className="flex flex-wrap gap-2">
                       {row.map((cell, c) => (
                         <Input
                           key={c}
@@ -479,7 +479,7 @@ export function BlockEditor({ blocks, onChange, onImageUpload, disabled }: Block
                           onChange={(e) => updateTableCell(i, r, c, e.target.value)}
                           placeholder="Cell"
                           disabled={disabled}
-                          className="min-w-0 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs"
+                          className="min-w-0 max-lg:flex-1 max-lg:min-w-24 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs"
                         />
                       ))}
                       <Button
@@ -505,13 +505,14 @@ export function BlockEditor({ blocks, onChange, onImageUpload, disabled }: Block
               </div>
             ) : block.type === "image" ? (
               <div className="space-y-3">
-                <div className="flex items-center gap-3">
+                <div className="flex flex-col items-start gap-3 md:flex-row md:items-center">
                   <input
                     type="file"
                     accept={ACCEPTED_IMAGE_TYPES.join(",")}
                     onChange={(e) => handleImageSelect(e, i)}
                     disabled={disabled || isImageUploading}
                     aria-label="Upload image"
+                    className="w-full md:w-auto"
                   />
                   {(() => {
                     const imgBlock = block as EditableImageBlock;
@@ -586,7 +587,7 @@ export function BlockEditor({ blocks, onChange, onImageUpload, disabled }: Block
         <p className="text-xs text-muted-foreground">No blocks yet. Add a block to start writing.</p>
       )}
 
-      <div className="flex items-center gap-2 pt-2">
+      <div className="flex flex-wrap items-center gap-2 pt-2">
         <Label>Add block</Label>
         <Select
           value=""
@@ -597,7 +598,7 @@ export function BlockEditor({ blocks, onChange, onImageUpload, disabled }: Block
           }}
           disabled={disabled || localBlocks.length >= MAX_BLOCKS}
         >
-          <SelectTrigger className="w-[180px]" aria-label="Add block type">
+          <SelectTrigger className="w-full md:w-[180px]" aria-label="Add block type">
             <SelectValue placeholder="Choose block type" />
           </SelectTrigger>
           <SelectContent>

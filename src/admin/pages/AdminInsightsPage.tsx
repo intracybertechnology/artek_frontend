@@ -159,12 +159,13 @@ export function AdminInsightsPage() {
         )}
 
         <Card className="gap-0 py-0">
-          <div className="border-b p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="flex flex-col gap-3 border-b p-4 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-2">
               {isSuperAdmin && (
                 <Button
                   variant={showDeleted ? "secondary" : "outline"}
                   size="sm"
+                  className="w-full md:w-auto"
                   aria-pressed={showDeleted}
                   onClick={() => { setShowDeleted((v) => !v); setPage(1); }}
                 >
@@ -178,7 +179,7 @@ export function AdminInsightsPage() {
                 value={statusFilter}
                 onValueChange={(v) => { setStatusFilter(v as PostStatus | ""); setPage(1); }}
               >
-                <SelectTrigger className="w-[140px]" aria-label="Filter by status">
+                <SelectTrigger className="w-full md:w-[140px]" aria-label="Filter by status">
                   <SelectValue placeholder="All statuses" />
                 </SelectTrigger>
                 <SelectContent>
@@ -193,6 +194,7 @@ export function AdminInsightsPage() {
             </div>
           </div>
 
+          <div className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -202,7 +204,7 @@ export function AdminInsightsPage() {
                 <TableHead className="text-muted-foreground text-center w-12">★</TableHead>
                 <TableHead className="text-muted-foreground text-right w-24">Published</TableHead>
                 <TableHead className="text-muted-foreground text-right w-24">Updated</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="max-xl:sticky max-xl:right-0 max-xl:z-10 max-xl:bg-card text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -226,7 +228,7 @@ export function AdminInsightsPage() {
                   )
                   : paged.map((p) => {
                       return (
-                        <TableRow key={p.id}>
+                        <TableRow key={p.id} className="group">
                           <TableCell>
                             <span className="font-medium">{p.title}</span>
                             {p.dek && <div className="text-xs text-muted-foreground truncate max-w-[200px]">{p.dek}</div>}
@@ -248,7 +250,7 @@ export function AdminInsightsPage() {
                           <TableCell className="text-muted-foreground text-right">
                             {p.updatedAt ? new Date(p.updatedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="max-xl:sticky max-xl:right-0 max-xl:bg-card max-xl:group-hover:bg-muted text-right">
                             <div className="flex items-center justify-end gap-1">
                               <Button
                                 variant="ghost"
@@ -296,10 +298,111 @@ export function AdminInsightsPage() {
                     })}
             </TableBody>
           </Table>
+          </div>
+
+          {/* Phones: each row becomes a stacked card */}
+          <div className="space-y-3 p-4 md:hidden">
+            {loading && items.length === 0
+              ? Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="space-y-2 rounded-lg border p-4">
+                    <div className="h-4 w-1/2 animate-pulse rounded-md bg-muted" />
+                    <div className="h-4 w-2/3 animate-pulse rounded-md bg-muted" />
+                    <div className="h-4 w-full animate-pulse rounded-md bg-muted" />
+                  </div>
+                ))
+              : items.length === 0
+                ? (
+                  <p className="py-14 text-center text-muted-foreground">No posts found</p>
+                )
+                : paged.map((p) => (
+                  <div key={p.id} className="space-y-3 rounded-lg border bg-card p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="font-medium" title={p.title}>{p.title}</p>
+                        {p.dek && (
+                          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground" title={p.dek}>
+                            {p.dek}
+                          </p>
+                        )}
+                      </div>
+                      <Badge variant={STATUS_VARIANT[p.status]} className="text-xs">
+                        {STATUS_LABELS[p.status]}
+                      </Badge>
+                    </div>
+                    <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Category</dt>
+                        <dd className="truncate" title={p.category}>{p.category}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Featured</dt>
+                        <dd className="text-muted-foreground">{p.featured ? "★ Featured" : "—"}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Published</dt>
+                        <dd className="text-muted-foreground">
+                          {new Date(p.publishedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs text-muted-foreground">Updated</dt>
+                        <dd className="text-muted-foreground">
+                          {p.updatedAt ? new Date(p.updatedAt).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "—"}
+                        </dd>
+                      </div>
+                    </dl>
+                    <div className="space-y-2 border-t pt-3">
+                      <div className="flex gap-2">
+                        <Button
+                          variant="ghost"
+                          className="flex-1"
+                          onClick={() => navigate(`/admin/insights/${p.id}/edit`)}
+                        >
+                          <PencilIcon className="size-3.5" />
+                          Edit
+                        </Button>
+                        <Button
+                          variant="outline"
+                          className="flex-1"
+                          disabled={busy}
+                          onClick={() => onToggleStatus(p)}
+                        >
+                          {p.status === "published" ? "Unpublish" : "Publish"}
+                        </Button>
+                      </div>
+                      {isSuperAdmin && (
+                        <div className="flex gap-2">
+                          {showDeleted ? (
+                            <Button
+                              variant="outline"
+                              className="flex-1"
+                              disabled={busy}
+                              onClick={() => void onRestore(p)}
+                            >
+                              <RotateCcwIcon className="size-3.5" />
+                              Restore
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="outline"
+                              className="flex-1 text-destructive hover:text-destructive"
+                              disabled={busy}
+                              onClick={() => setConfirming(p)}
+                            >
+                              <Trash2Icon className="size-3.5" />
+                              Delete
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+          </div>
         </Card>
 
         {items.length > 0 && (
-          <nav aria-label="Pagination" className="flex items-center justify-between text-sm">
+          <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <p className="text-muted-foreground">
               {`Page ${page} of ${pages} · ${items.length} total`}
             </p>

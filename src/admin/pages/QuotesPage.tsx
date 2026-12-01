@@ -128,9 +128,9 @@ export function QuotesPage() {
         )}
 
         <Card className="gap-0 py-0">
-          <div className="flex flex-col gap-3 border-b p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-b p-4 md:flex-row md:items-center md:justify-between">
             {/* Client-side search */}
-            <div className="relative w-full sm:max-w-sm">
+            <div className="relative w-full md:max-w-sm">
               <SearchIcon className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
@@ -149,7 +149,7 @@ export function QuotesPage() {
                 setPage(1);
               }}
             >
-              <SelectTrigger className="w-[150px]" aria-label="Filter by status">
+              <SelectTrigger className="w-full md:w-[150px]" aria-label="Filter by status">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -163,6 +163,7 @@ export function QuotesPage() {
             </Select>
           </div>
 
+          <div className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -251,10 +252,91 @@ export function QuotesPage() {
                   ))}
             </TableBody>
           </Table>
+          </div>
+
+          {/* Phones: each row becomes a stacked card */}
+          <div className="space-y-3 p-4 md:hidden">
+            {loading && filtered.length === 0
+              ? Array.from({ length: 5 }).map((_, i) => (
+                  <div key={i} className="space-y-2 rounded-lg border p-4">
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-4 w-2/3" />
+                    <Skeleton className="h-4 w-full" />
+                  </div>
+                ))
+              : filtered.length === 0
+                ? (
+                  <p className="py-14 text-center text-muted-foreground">
+                    {total === 0
+                      ? "No quote requests yet"
+                      : `No quotes${statusFilter ? ` with status "${statusFilter}"` : ""}${
+                          q ? ` matching "${q}"` : ""
+                        }.`}
+                  </p>
+                )
+                : filtered.map((r) => (
+                  <div key={r.id} className="space-y-3 rounded-lg border bg-card p-4">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="truncate font-medium" title={r.name}>{r.name}</p>
+                        {r.company && (
+                          <p className="truncate text-xs text-muted-foreground" title={r.company}>{r.company}</p>
+                        )}
+                      </div>
+                      <QuoteStatusBadge status={r.status} />
+                    </div>
+                    <dl className="space-y-1.5 text-sm">
+                      {r.product_name && (
+                        <div className="flex justify-between gap-3">
+                          <dt className="shrink-0 text-muted-foreground">Product</dt>
+                          <dd className="min-w-0 truncate text-right font-medium" title={r.product_name}>
+                            {r.product_name}
+                          </dd>
+                        </div>
+                      )}
+                      {r.model_number && (
+                        <div className="flex justify-between gap-3">
+                          <dt className="shrink-0 text-muted-foreground">Model</dt>
+                          <dd className="min-w-0 truncate text-right" title={r.model_number}>{r.model_number}</dd>
+                        </div>
+                      )}
+                      <div className="flex justify-between gap-3">
+                        <dt className="shrink-0 text-muted-foreground">Brand</dt>
+                        <dd className="min-w-0 truncate text-right" title={r.brand_name ?? "-"}>{r.brand_name ?? "-"}</dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt className="shrink-0 text-muted-foreground">Received</dt>
+                        <dd className="min-w-0 text-right text-muted-foreground">{fmt(r.created_at)}</dd>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <dt className="shrink-0 text-muted-foreground">Contact</dt>
+                        <dd className="min-w-0 text-right">
+                          <a href={`mailto:${r.email}`} className="break-all underline-offset-4 hover:underline">
+                            {r.email}
+                          </a>
+                          {r.phone && (
+                            <span className="block">
+                              <a
+                                href={`tel:${r.phone.replace(/\s/g, "")}`}
+                                className="text-muted-foreground hover:underline"
+                              >
+                                {r.phone}
+                              </a>
+                            </span>
+                          )}
+                        </dd>
+                      </div>
+                    </dl>
+                    <Button variant="outline" className="w-full" onClick={() => setSelected(r)}>
+                      View details
+                    </Button>
+                  </div>
+                ))}
+          </div>
         </Card>
 
         {total > 0 && (
-          <nav aria-label="Pagination" className="flex items-center justify-between text-sm">
+          <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <p className="text-muted-foreground">
               {`Page ${page} of ${pages} · ${total} total`}
             </p>

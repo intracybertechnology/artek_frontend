@@ -176,12 +176,13 @@ export function TestimonialsPage() {
         )}
 
         <Card className="gap-0 py-0">
-          <div className="border-b p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="border-b p-4">
             <div className="flex items-center gap-2">
               {isSuperAdmin && (
                 <Button
                   variant={showDeleted ? "secondary" : "outline"}
                   size="sm"
+                  className="w-full md:w-auto"
                   aria-pressed={showDeleted}
                   onClick={() => { setShowDeleted((v) => !v); setPage(1); }}
                 >
@@ -191,6 +192,7 @@ export function TestimonialsPage() {
             </div>
           </div>
 
+          <div className="hidden md:block">
           <Table>
             <TableHeader>
               <TableRow>
@@ -199,7 +201,7 @@ export function TestimonialsPage() {
                 <TableHead className="text-muted-foreground">Company</TableHead>
                 <TableHead className="text-right w-16">Rating</TableHead>
                 <TableHead className="w-20">Published</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="max-xl:sticky max-xl:right-0 max-xl:z-10 max-xl:bg-card text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -225,7 +227,7 @@ export function TestimonialsPage() {
                       const globalIndex = (page - 1) * PAGE_SIZE + i;
                       const imageUrl = t.image ? `${API_BASE}${t.image}` : null;
                       return (
-                        <TableRow key={t.id}>
+                        <TableRow key={t.id} className="group">
                           <TableCell>
                             {imageUrl ? (
                               <img
@@ -258,7 +260,7 @@ export function TestimonialsPage() {
                               {t.isPublished ? "Published" : "Hidden"}
                             </Badge>
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="max-xl:sticky max-xl:right-0 max-xl:bg-card max-xl:group-hover:bg-muted text-right">
                             <div className="flex items-center justify-end gap-1">
                               <Button
                                 variant="ghost"
@@ -322,10 +324,132 @@ export function TestimonialsPage() {
                     })}
             </TableBody>
           </Table>
+          </div>
+
+          {/* Phones: each row becomes a stacked card */}
+          <div className="space-y-3 p-4 md:hidden">
+            {loading && items.length === 0
+              ? Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="space-y-2 rounded-lg border p-4">
+                    <div className="h-10 w-10 animate-pulse rounded-full bg-muted" />
+                    <div className="h-4 w-2/3 animate-pulse rounded-md bg-muted" />
+                    <div className="h-4 w-full animate-pulse rounded-md bg-muted" />
+                  </div>
+                ))
+              : items.length === 0
+                ? (
+                  <p className="py-14 text-center text-muted-foreground">No testimonials found</p>
+                )
+                : paged.map((t, i) => {
+                    const globalIndex = (page - 1) * PAGE_SIZE + i;
+                    const imageUrl = t.image ? `${API_BASE}${t.image}` : null;
+                    return (
+                      <div key={t.id} className="space-y-3 rounded-lg border bg-card p-4">
+                        <div className="flex items-center gap-3">
+                          {imageUrl ? (
+                            <img
+                              src={imageUrl}
+                              alt=""
+                              loading="lazy"
+                              className="size-12 shrink-0 rounded-full object-cover ring-1 ring-border"
+                            />
+                          ) : (
+                            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-sky-400/15 text-sm font-bold text-sky-200 ring-1 ring-sky-300/40">
+                              {initials(t.name)}
+                            </span>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-medium" title={t.name}>{t.name}</p>
+                            {t.role && (
+                              <p className="truncate text-xs text-muted-foreground" title={t.role}>{t.role}</p>
+                            )}
+                          </div>
+                          <Badge
+                            variant={t.isPublished ? "outline" : "secondary"}
+                            className="text-xs"
+                          >
+                            {t.isPublished ? "Published" : "Hidden"}
+                          </Badge>
+                        </div>
+                        <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
+                          <div>
+                            <dt className="text-xs text-muted-foreground">Company</dt>
+                            <dd className="truncate" title={t.company ?? "-"}>{t.company ?? "-"}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs text-muted-foreground">Rating</dt>
+                            <dd className="text-muted-foreground">{ratingStars(t.rating)}</dd>
+                          </div>
+                        </dl>
+                        <div className="space-y-2 border-t pt-3">
+                          <div className="flex gap-2">
+                            <Button
+                              variant="ghost"
+                              className="flex-1"
+                              onClick={() => navigate(`/admin/testimonials/${t.id}/edit`)}
+                            >
+                              <PencilIcon className="size-3.5" />
+                              Edit
+                            </Button>
+                            <Button
+                              variant="outline"
+                              className="flex-1"
+                              disabled={busy}
+                              onClick={() => onTogglePublish(t)}
+                            >
+                              {t.isPublished ? "Hide" : "Publish"}
+                            </Button>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              className="flex-1"
+                              disabled={busy || globalIndex === 0}
+                              onClick={() => moveUp(globalIndex)}
+                              aria-label="Move up"
+                            >
+                              <ChevronUpIcon className="size-3" />
+                            </Button>
+                            <Button
+                              variant="outline"
+                              className="flex-1"
+                              disabled={busy || globalIndex === items.length - 1}
+                              onClick={() => moveDown(globalIndex)}
+                              aria-label="Move down"
+                            >
+                              <ChevronDownIcon className="size-3" />
+                            </Button>
+                            {isSuperAdmin && (showDeleted ? (
+                              <Button
+                                variant="outline"
+                                className="flex-1"
+                                disabled={busy}
+                                onClick={() => void onRestore(t)}
+                              >
+                                <RotateCcwIcon className="size-3.5" />
+                                Restore
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="outline"
+                                className="flex-1 text-destructive hover:text-destructive"
+                                disabled={busy}
+                                onClick={() => setConfirming(t)}
+                                aria-label="Delete testimonial"
+                              >
+                                <Trash2Icon className="size-3.5" />
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+          </div>
         </Card>
 
         {items.length > 0 && (
-          <nav aria-label="Pagination" className="flex items-center justify-between text-sm">
+          <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <p className="text-muted-foreground">
               {`Page ${page} of ${pages} · ${items.length} total`}
             </p>

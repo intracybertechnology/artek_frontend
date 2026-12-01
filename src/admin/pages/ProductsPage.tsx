@@ -209,7 +209,7 @@ export function ProductsPage() {
                 value={category || "all"}
                 onValueChange={(v) => { setCategory(v === "all" ? "" : v); setPage(1); }}
               >
-                <SelectTrigger className="w-[160px]" aria-label="Filter by category">
+                <SelectTrigger className="w-full md:w-[160px]" aria-label="Filter by category">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -224,7 +224,7 @@ export function ProductsPage() {
                 value={brand || "all"}
                 onValueChange={(v) => { setBrand(v === "all" ? "" : v); setPage(1); }}
               >
-                <SelectTrigger className="w-[150px]" aria-label="Filter by brand">
+                <SelectTrigger className="w-full md:w-[150px]" aria-label="Filter by brand">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -242,7 +242,7 @@ export function ProductsPage() {
                   setPage(1);
                 }}
               >
-                <SelectTrigger className="w-[150px]" aria-label="Filter by availability">
+                <SelectTrigger className="w-full md:w-[150px]" aria-label="Filter by availability">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -257,6 +257,7 @@ export function ProductsPage() {
                 <Button
                   variant={showDeleted ? "secondary" : "outline"}
                   size="sm"
+                  className="w-full md:w-auto"
                   aria-pressed={showDeleted}
                   onClick={() => { setShowDeleted((v) => !v); setPage(1); }}
                 >
@@ -266,6 +267,7 @@ export function ProductsPage() {
             </div>
           </div>
 
+          <div className="hidden md:block">
           <Table className="table-fixed [&_th]:px-2 [&_td]:px-2">
             <TableHeader>
               <TableRow>
@@ -277,7 +279,7 @@ export function ProductsPage() {
                 <TableHead className="w-[95px]">Type</TableHead>
                 <TableHead className="w-[120px]">Availability</TableHead>
                 <TableHead className="w-24">Status</TableHead>
-                <TableHead className="w-[184px] text-right">Actions</TableHead>
+                <TableHead className="w-[184px] max-xl:sticky max-xl:right-0 max-xl:z-10 max-xl:bg-card text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -302,7 +304,7 @@ export function ProductsPage() {
                   : items.map((p) => {
                       const deleted = Boolean(p.deleted_at);
                       return (
-                        <TableRow key={p.id}>
+                        <TableRow key={p.id} className="group">
                           <TableCell>
                             {p.primary_image ? (
                               <img
@@ -354,7 +356,7 @@ export function ProductsPage() {
                           <TableCell>
                             <StatusBadge product={p} />
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="max-xl:sticky max-xl:right-0 max-xl:bg-card max-xl:group-hover:bg-muted text-right">
                             <div className="flex items-center justify-end gap-1">
                               <Button
                                 variant="ghost"
@@ -393,10 +395,103 @@ export function ProductsPage() {
                     })}
             </TableBody>
           </Table>
+          </div>
+
+          {/* Phones: each row becomes a stacked card */}
+          <div className="space-y-3 p-4 md:hidden">
+            {loading && items.length === 0
+              ? Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="space-y-2 rounded-lg border p-4">
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-4 w-2/3" />
+                    <Skeleton className="h-4 w-full" />
+                  </div>
+                ))
+              : items.length === 0
+                ? (
+                  <p className="py-14 text-center text-muted-foreground">No products found</p>
+                )
+                : items.map((p) => {
+                    const deleted = Boolean(p.deleted_at);
+                    return (
+                      <div key={p.id} className="space-y-3 rounded-lg border bg-card p-4">
+                        <div className="flex items-center gap-3">
+                          {p.primary_image ? (
+                            <img
+                              src={`${API_BASE}${p.primary_image}`}
+                              alt=""
+                              loading="lazy"
+                              className="size-12 shrink-0 rounded-md object-cover ring-1 ring-border"
+                            />
+                          ) : (
+                            <span className="grid size-12 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
+                              <PackageIcon className="size-4" aria-hidden="true" />
+                            </span>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-medium" title={p.name}>{p.name}</p>
+                            <p className="truncate text-xs text-muted-foreground" title={p.model_number ?? undefined}>
+                              {p.model_number ?? "-"}
+                            </p>
+                          </div>
+                        </div>
+                        <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-sm">
+                          <div>
+                            <dt className="text-xs text-muted-foreground">Brand</dt>
+                            <dd className="truncate" title={p.brand?.name ?? "-"}>{p.brand?.name ?? "-"}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs text-muted-foreground">Category</dt>
+                            <dd className="truncate" title={p.category?.name ?? "-"}>{p.category?.name ?? "-"}</dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs text-muted-foreground">Availability</dt>
+                            <dd><AvailabilityBadge status={p.availability} /></dd>
+                          </div>
+                          <div>
+                            <dt className="text-xs text-muted-foreground">Status</dt>
+                            <dd><StatusBadge product={p} /></dd>
+                          </div>
+                        </dl>
+                        <div className="flex flex-wrap gap-2 border-t pt-3">
+                          <Button
+                            variant="ghost"
+                            className="flex-1"
+                            onClick={() => navigate(`/admin/products/${p.id}/edit`)}
+                          >
+                            <PencilIcon className="size-3.5" />
+                            Edit
+                          </Button>
+                          {canManageDeleted && (deleted ? (
+                            <Button
+                              variant="outline"
+                              className="flex-1"
+                              disabled={busy}
+                              onClick={() => void onRestore(p)}
+                            >
+                              <RotateCcwIcon className="size-3.5" />
+                              Restore
+                            </Button>
+                          ) : (
+                            <Button
+                              variant="ghost"
+                              className="flex-1 text-destructive hover:text-destructive"
+                              disabled={busy}
+                              onClick={() => setConfirming(p)}
+                            >
+                              <Trash2Icon className="size-3.5" />
+                              Delete
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
+          </div>
         </Card>
 
         {total > 0 && (
-          <nav aria-label="Pagination" className="flex items-center justify-between text-sm">
+          <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 text-sm">
             <p className="text-muted-foreground">
               {`Page ${page} of ${pages} · ${total} total`}
             </p>

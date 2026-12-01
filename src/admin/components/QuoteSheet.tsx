@@ -19,7 +19,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   return (
     <div className="flex justify-between gap-4 text-sm">
       <dt className="shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="text-right">{children}</dd>
+      <dd className="min-w-0 break-words text-right">{children}</dd>
     </div>
   );
 }
@@ -56,7 +56,7 @@ export function QuoteSheet({
             <div className="flex-1 space-y-5 overflow-y-auto p-5">
               <dl className="space-y-2">
                 <Row label="Email">
-                  <a href={`mailto:${quote.email}`} className="underline-offset-4 hover:underline">
+                  <a href={`mailto:${quote.email}`} className="break-all underline-offset-4 hover:underline">
                     {quote.email}
                   </a>
                 </Row>

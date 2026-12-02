@@ -21,6 +21,7 @@ import {
 } from "@/admin/components/ui/card";
 import { Input } from "@/admin/components/ui/input";
 import { Label } from "@/admin/components/ui/label";
+import { Textarea } from "@/admin/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -323,14 +324,13 @@ export default function TestimonialFormPage() {
 
               <div className="space-y-2">
                 <Label>Quote</Label>
-                <textarea
+                <Textarea
                   rows={4}
                   value={quote}
                   onChange={(e) => setQuote(e.target.value)}
-                  placeholder="Enter the client’s quote…"
+                  placeholder="Enter the client's quote…"
                   aria-invalid={!quote.trim() || quote.trim().length < 10 || quote.trim().length > 1000}
                   required
-                  className="block w-full min-w-0 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive"
                 />
                 <p className="text-xs text-muted-foreground text-right">
                   {quote.length} / 1000 characters

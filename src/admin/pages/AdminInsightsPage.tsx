@@ -253,7 +253,7 @@ export function AdminInsightsPage() {
                           <TableCell className="max-xl:sticky max-xl:right-0 max-xl:bg-card max-xl:group-hover:bg-muted text-right">
                             <div className="flex items-center justify-end gap-1">
                               <Button
-                                variant="ghost"
+                                variant="outline"
                                 size="sm"
                                 onClick={() => navigate(`/admin/insights/${p.id}/edit`)}
                               >
@@ -353,11 +353,11 @@ export function AdminInsightsPage() {
                     </dl>
                     <div className="space-y-2 border-t pt-3">
                       <div className="flex gap-2">
-                        <Button
-                          variant="ghost"
-                          className="flex-1"
-                          onClick={() => navigate(`/admin/insights/${p.id}/edit`)}
-                        >
+                          <Button
+                            variant="outline"
+                            className="flex-1"
+                            onClick={() => navigate(`/admin/insights/${p.id}/edit`)}
+                          >
                           <PencilIcon className="size-3.5" />
                           Edit
                         </Button>

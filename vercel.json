@@ -2,17 +2,10 @@
   "buildCommand": "npm run build:static",
   "cleanUrls": true,
   "trailingSlash": false,
-  "routes": [
+  "rewrites": [
     {
-      "src": "/admin/(.*)",
-      "dest": "/admin/index.html"
-    },
-    {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
+      "source": "/admin/:path*",
+      "destination": "/spa-shell.html"
     }
   ]
 }

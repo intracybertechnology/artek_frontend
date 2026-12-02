@@ -150,6 +150,31 @@ export const productGroups: readonly ProductGroup[] = [
     brandGroupTitle: "Computers, storage and peripherals",
     items: ["Mouse", "Keyboard", "Webcam", "Conference Webcam", "Printer", "Hard Disk"],
   },
+  /* ── NEW categories added 2026 ────────────────────────────────── */
+  {
+    slug: "servers-storage",
+    title: "Servers & storage",
+    intro: "Rack, tower and storage hardware, supplied and configured.",
+    image: "/images/products/computers.webp",
+    brandGroupTitle: "Servers and storage",
+    items: [],
+  },
+  {
+    slug: "firewalls-security",
+    title: "Firewalls & security",
+    intro: "Appliances and licences for edge and endpoint protection.",
+    image: "/images/products/networking.webp",
+    brandGroupTitle: "Firewalls and security",
+    items: [],
+  },
+  {
+    slug: "backup-data-protection",
+    title: "Backup & data protection",
+    intro: "Software and media for backup and archive.",
+    image: "/images/products/computers.webp",
+    brandGroupTitle: "Backup and data protection",
+    items: [],
+  },
 ];
 
 /** Navbar mega-menu group order, as productGroups slugs. A group missing
@@ -165,6 +190,9 @@ export const menuGroupOrder: readonly string[] = [
   "copper-cabling",
   "specialty-cables",
   "telephony-displays",
+  "servers-storage",
+  "firewalls-security",
+  "backup-data-protection",
 ];
 
 export const brandGroupOrder: readonly string[] = [
@@ -218,6 +246,19 @@ export const brandGroups: readonly BrandGroup[] = [
       "NVIDIA",
       "Intel",
     ],
+  },
+  /* ── Brand groups for the 3 new categories ───────────────────── */
+  {
+    title: "Servers and storage",
+    brands: ["Dell EMC", "HP", "Lenovo", "Synology", "QNAP"],
+  },
+  {
+    title: "Firewalls and security",
+    brands: ["Fortinet", "Sophos", "Cisco", "Acronis"],
+  },
+  {
+    title: "Backup and data protection",
+    brands: ["Veeam", "Acronis", "LTO Tape"],
   },
 ];
 
@@ -320,6 +361,9 @@ export type BrandDetail = {
   models?: readonly BrandModel[];
   /** Optional brand accent colour (hex) sampled from the brand's logo — used sparingly for decoration on the brand page. */
   accent?: string;
+  /** Optional hero image for the brand page (public path); no brand uses one yet. */
+  heroImage?: string;
+  heroImageAlt?: string;
 };
 /** Hikvision red — the most saturated non-white pixel of the logo (public/images/brand-logos/hikvision.png). */
 const HIKVISION_ACCENT = "#c91718";
@@ -390,6 +434,12 @@ export const brandDetails: Record<string, BrandDetail> = {
   rapoo: { description: "" },
   nvidia: { description: "" },
   intel: { description: "" },
+  /* ── New brands for Servers & storage, Firewalls & security, Backup ── */
+  "dell-emc": { description: "" },
+  sophos: { description: "" },
+  acronis: { description: "" },
+  veeam: { description: "" },
+  "lto-tape": { description: "" },
 };
 
 /** Resolve a brand page (/brands/<brand>) to its name, brand group and details. */

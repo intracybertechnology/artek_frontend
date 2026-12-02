@@ -76,19 +76,18 @@ async function main() {
     console.log("prerendered:", is404 ? "/404.html" : route);
   }
 
-  // Generate client-side SPA fallback HTML for admin routes (so static hosts serve them directly)
-  for (const adminRoute of ["/admin", "/admin/login"]) {
-    const adminHtml = injectSeo(template, {
-      title: "Admin Portal | ARTEK Computers LLC",
-      description: "ARTEK Computers LLC Admin Portal",
-      path: adminRoute,
-      noindex: true,
-    });
-    const adminOut = path.join(DIST, ...adminRoute.replace(/^\//, "").split("/"), "index.html");
-    mkdirSync(path.dirname(adminOut), { recursive: true });
-    writeFileSync(adminOut, adminHtml);
-    console.log("generated SPA entry:", adminRoute);
-  }
+  // Keep one pristine SPA shell for the /admin rewrite (vercel.json). Every
+  // /admin address must serve the empty client app — never a prerendered
+  // page, never the 404 page. dist/index.html is the prerendered home page,
+  // so the untouched vite template is preserved as a dedicated file here.
+  const spaShell = injectSeo(template, {
+    title: "Admin Portal | ARTEK Computers LLC",
+    description: "ARTEK Computers LLC Admin Portal",
+    path: "/admin",
+    noindex: true,
+  });
+  writeFileSync(path.join(DIST, "spa-shell.html"), spaShell);
+  console.log("generated SPA shell: spa-shell.html (admin routes)");
 
   console.log(`\nDone — ${routes.length} static pages generated in dist/`);
 }

@@ -643,3 +643,23 @@ body {
 .admin-portal * {
   border-color: var(--border);
 }
+
+/* Admin-only cursor affordances. The admin-root wrapper (added to the
+   AdminLayout div that frames every admin page, including the sign-in
+   screen) shows the hand cursor over interactive elements; disabled
+   controls show not-allowed. The public site is untouched. */
+.admin-root button:not(:disabled),
+.admin-root [role="button"]:not([aria-disabled="true"]),
+.admin-root a[href],
+.admin-root select,
+.admin-root summary,
+.admin-root label[for],
+.admin-root input[type="checkbox"],
+.admin-root input[type="radio"],
+.admin-root input[type="file"] {
+  cursor: pointer;
+}
+.admin-root button:disabled,
+.admin-root [aria-disabled="true"] {
+  cursor: not-allowed;
+}

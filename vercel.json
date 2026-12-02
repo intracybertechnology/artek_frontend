@@ -6,6 +6,10 @@
     {
       "source": "/admin/:path*",
       "destination": "/spa-shell.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/spa-shell.html"
     }
   ]
 }

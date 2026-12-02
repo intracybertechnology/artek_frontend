@@ -228,21 +228,42 @@ function AdminShell() {
 
 // ── Root layout (wraps everything under /admin) ───────────────────────────
 
+/** Section label for the browser tab title, keyed by route prefix. */
+const PAGE_TITLES: { prefix: string; label: string }[] = [
+  { prefix: "/admin/quotes", label: "Quotes" },
+  { prefix: "/admin/products", label: "Products" },
+  { prefix: "/admin/testimonials", label: "Testimonials" },
+  { prefix: "/admin/insights", label: "Insights" },
+];
+
 export function AdminLayout() {
-  // Admin routes must never be indexed. The static shell served for /admin/*
-  // already carries this meta (scripts/prerender.mjs); this effect also
-  // covers hosts that serve the bare SPA template (e.g. the dev server).
+  const { pathname } = useLocation();
+
   useEffect(() => {
-    if (document.querySelector('meta[name="robots"]')) return;
-    const meta = document.createElement("meta");
-    meta.name = "robots";
-    meta.content = "noindex";
-    document.head.appendChild(meta);
+    // The sign-in page owns its own title (see LoginPage).
+    if (!pathname.startsWith("/admin/login")) {
+      const section = PAGE_TITLES.find((t) => pathname.startsWith(t.prefix));
+      document.title = section
+        ? `${section.label} | Admin | ARTEK Computers`
+        : "Admin | ARTEK Computers";
+    }
+
+    // Admin routes must never be indexed. The static shell served for /admin/*
+    // already carries a robots meta (scripts/prerender.mjs); update it so the
+    // client-side app also advertises noindex,nofollow, and remove it on
+    // unmount so public pages are unaffected.
+    const existing = document.head.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    const meta = existing ?? document.createElement("meta");
+    if (!existing) {
+      meta.name = "robots";
+      document.head.appendChild(meta);
+    }
+    meta.content = "noindex, nofollow";
     return () => meta.remove();
-  }, []);
+  }, [pathname]);
 
   return (
-    <div className="admin-portal min-h-dvh bg-background text-foreground">
+    <div className="admin-portal admin-root min-h-dvh bg-background text-foreground">
       <AuthProvider>
         <Outlet />
       </AuthProvider>

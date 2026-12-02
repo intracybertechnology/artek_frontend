@@ -30,7 +30,7 @@ interface ModelCardProps {
 
 /** Availability pill: green with a slowly pulsing dot for "available"; a plain
  * neutral pill for every other value (out_of_stock, on_request, unknown). */
-function AvailabilityBadge({ availability }: { availability?: ModelAvailability }) {
+export function AvailabilityBadge({ availability }: { availability?: ModelAvailability }) {
   if (availability === "available") {
     return (
       <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-800">

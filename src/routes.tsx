@@ -8,6 +8,7 @@ import Offers from "@/pages/Offers";
 import Products from "@/pages/Products";
 import ProductCategory from "@/pages/products/ProductCategory";
 import ProductDetail from "@/pages/products/ProductDetail";
+import ModelDetail from "@/pages/products/ModelDetail";
 import Brands from "@/pages/Brands";
 import BrandDetail from "@/pages/BrandDetail";
 import SolutionTemplate from "@/pages/solutions/SolutionTemplate";
@@ -71,6 +72,7 @@ export function AppRoutes() {
         <Route path="products" element={<Products />} />
         <Route path="products/:group" element={<ProductCategory />} />
         <Route path="products/:group/:product" element={<ProductDetail />} />
+        <Route path="products/:group/:product/:model" element={<ModelDetail />} />
         <Route path="brands" element={<Brands />} />
         <Route path="brands/:brand" element={<BrandDetail />} />
         <Route path="solutions" element={<Solutions />} />

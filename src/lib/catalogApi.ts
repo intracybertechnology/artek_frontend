@@ -1,4 +1,5 @@
 import { API_BASE, apiGet, apiGetQ } from "@/lib/api";
+import type { ApiError } from "@/lib/api";
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -242,3 +243,104 @@ export const fetchPaginatedModels = async (
     return { products: [], total: 0, page: 1, totalPages: 1 };
   }
 };
+
+/* ── Model detail page: one product by its own slug ──────────────────────
+ *
+ * The backend exposes GET /api/products/:slug (products.routes.js — the
+ * same endpoint the admin product form's getProductBySlug calls):
+ *   → { success, product: { id, slug, name, model_number, description,
+ *       availability, brand: {id, name, slug} | null,
+ *       category: {id, name, slug} | null,
+ *       subcategory: {id, name, slug} | null,
+ *       images: [{ id, file_name, image_path, is_primary, sort_order }] } }
+ * Inactive and soft-deleted products 404, so the model page shows NotFound
+ * for them instead of an empty shell.
+ */
+
+/** Wire image row of GET /api/products/:slug. */
+type RawModelImage = {
+  id: number;
+  file_name: string;
+  /** Relative upload path — "/uploads/products/…", needs the API base URL prefix. */
+  image_path: string;
+  is_primary: boolean;
+  sort_order: number;
+};
+
+/** Wire product of GET /api/products/:slug (buildDetail, public shape). */
+type RawModelDetail = {
+  id: number;
+  slug: string;
+  name: string;
+  model_number: string;
+  description: string | null;
+  availability: "available" | "out_of_stock" | "on_request";
+  brand: { id: number; name: string; slug: string } | null;
+  category: { id: number; name: string; slug: string } | null;
+  subcategory: { id: number; name: string; slug: string } | null;
+  images: RawModelImage[];
+};
+
+type ModelDetailResponse = {
+  success: boolean;
+  product?: RawModelDetail | null;
+};
+
+/** One model image as the model page consumes it — URL already absolute. */
+export type ApiModelImage = { id: number; url: string };
+
+/** One model for /products/<group>/<productType>/<model> — the detail shape. */
+export type ApiModel = {
+  id: number;
+  /** The product's own backend slug — the last route segment ModelCard links with. */
+  slug: string;
+  name: string;
+  modelNumber: string;
+  description: string | null;
+  availability: "available" | "out_of_stock" | "on_request";
+  brandName: string | null;
+  categoryName: string | null;
+  /** Subcategory name — null when the product has no type. */
+  typeName: string | null;
+  /** Display images in the API's own order (sort_order, then id). */
+  images: ApiModelImage[];
+};
+
+/** Snake_case wire product → ApiModel; image paths get the API base URL prefix. */
+const toModel = (item: RawModelDetail): ApiModel => ({
+  id: item.id,
+  slug: item.slug,
+  name: item.name,
+  modelNumber: item.model_number,
+  description: item.description ?? null,
+  availability: item.availability,
+  brandName: item.brand?.name ?? null,
+  categoryName: item.category?.name ?? null,
+  typeName: item.subcategory?.name ?? null,
+  images: (Array.isArray(item.images) ? item.images : []).map((img) => ({
+    id: img.id,
+    url: `${API_BASE}${img.image_path}`,
+  })),
+});
+
+export type ModelResult =
+  | { kind: "found"; model: ApiModel }
+  | { kind: "notFound" };
+
+/**
+ * One model for the model detail page — looked up by the product's own slug
+ * (the exact field ModelCard links with), never a rebuilt name/model slug.
+ * Never throws: { kind: "notFound" } for a 404 (unknown slug, renamed in
+ * the admin, inactive or deleted product), null for network errors and 5xx.
+ */
+export async function fetchModelBySlug(slug: string): Promise<ModelResult | null> {
+  try {
+    const res = await apiGet<ModelDetailResponse>(`/api/products/${slug}`);
+    if (!res.success || !res.product) return { kind: "notFound" };
+    return { kind: "found", model: toModel(res.product) };
+  } catch (err) {
+    const apiErr = err as ApiError;
+    if (apiErr.status === 404) return { kind: "notFound" };
+    return null;
+  }
+}

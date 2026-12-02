@@ -33,6 +33,7 @@ import {
 } from "@/admin/components/ui/card";
 import { Input } from "@/admin/components/ui/input";
 import { Label } from "@/admin/components/ui/label";
+import { Textarea } from "@/admin/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -591,12 +592,11 @@ export default function ProductFormPage() {
 
               <div className="space-y-2">
                 <Label>Description</Label>
-                <Input
-                  type="text"
+                <Textarea
+                  rows={3}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Short description of the product…"
-                  className="h-32"
                 />
               </div>
 

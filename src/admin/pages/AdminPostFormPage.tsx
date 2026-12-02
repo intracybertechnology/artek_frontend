@@ -23,6 +23,7 @@ import {
 } from "@/admin/components/ui/card";
 import { Input } from "@/admin/components/ui/input";
 import { Label } from "@/admin/components/ui/label";
+import { Textarea } from "@/admin/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -494,14 +495,13 @@ export default function AdminPostFormPage() {
 
                 <div className="space-y-2">
                   <Label>Dek (standfirst)</Label>
-                  <textarea
+                  <Textarea
                     rows={3}
                     value={dek}
                     onChange={(e) => setDek(e.target.value)}
                     placeholder="Short summary shown under the title…"
                     aria-invalid={!dek.trim()}
                     required
-                    className="block w-full min-w-0 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive"
                   />
                   {!dek.trim() && <span className="text-xs text-destructive">Dek is required.</span>}
                 </div>
@@ -712,12 +712,11 @@ export default function AdminPostFormPage() {
                 </div>
                 <div className="space-y-2">
                   <Label>SEO description</Label>
-                  <textarea
+                  <Textarea
                     rows={3}
                     value={seoDescription}
                     onChange={(e) => setSeoDescription(e.target.value)}
                     placeholder="e.g. Learn about SIRA CCTV compliance requirements in Dubai…"
-                    className="block w-full min-w-0 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs"
                   />
                 </div>
               </CardContent>
@@ -746,14 +745,14 @@ export default function AdminPostFormPage() {
 
                 {editAsJson ? (
                   <>
-                    <textarea
-                      rows={12}
-                      value={bodyJson}
-                      onChange={(e) => setBodyJson(e.target.value)}
-                      spellCheck="false"
-                      aria-invalid={!!jsonError}
-                      className="font-mono text-sm block w-full min-w-0 rounded-md border bg-transparent px-3 py-2 shadow-xs transition-[color,box-shadow] outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 aria-invalid:border-destructive"
-                    />
+                  <Textarea
+                    rows={12}
+                    value={bodyJson}
+                    onChange={(e) => setBodyJson(e.target.value)}
+                    spellCheck="false"
+                    aria-invalid={!!jsonError}
+                    className="font-mono text-sm"
+                  />
                     {jsonError && <span className="text-xs text-destructive">{jsonError}</span>}
                     <p className="text-xs text-muted-foreground text-right">
                       {parsedJson.length} / 200 blocks

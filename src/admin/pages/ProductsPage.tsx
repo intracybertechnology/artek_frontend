@@ -359,7 +359,7 @@ export function ProductsPage() {
                           <TableCell className="max-xl:sticky max-xl:right-0 max-xl:bg-card max-xl:group-hover:bg-muted text-right">
                             <div className="flex items-center justify-end gap-1">
                               <Button
-                                variant="ghost"
+                                variant="outline"
                                 size="sm"
                                 onClick={() => navigate(`/admin/products/${p.id}/edit`)}
                               >
@@ -455,7 +455,7 @@ export function ProductsPage() {
                         </dl>
                         <div className="flex flex-wrap gap-2 border-t pt-3">
                           <Button
-                            variant="ghost"
+                            variant="outline"
                             className="flex-1"
                             onClick={() => navigate(`/admin/products/${p.id}/edit`)}
                           >

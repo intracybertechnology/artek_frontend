@@ -2,12 +2,20 @@ import { useEffect, useState } from "react";
 import { heroPreloadImage } from "@/data/heroSlides";
 
 const ROTATION_MS = 3000;
-const slides = [
-  heroPreloadImage.image,
-  "/images/hero/slide2-biometric.webp",
-  "/images/hero/slide3-access.webp",
-  "/images/hero/slide4-entry.webp",
-  "/images/hero/slide5-network.webp",
+
+/**
+ * Each slide has a portrait 900×1200 crop for phones. It is offered through
+ * `srcset` only below 640px so desktop keeps the wide image and a small
+ * phone download drops from ~100–170 KB to ~66–135 KB. Slide 1 has no
+ * portrait version, so it simply uses the wide image everywhere.
+ */
+type Slide = { src: string; mobile?: string };
+const slides: readonly Slide[] = [
+  { src: heroPreloadImage.image },
+  { src: "/images/hero/slide2-biometric.webp", mobile: "/images/hero/slide2-biometric-mobile.webp" },
+  { src: "/images/hero/slide3-access.webp", mobile: "/images/hero/slide3-access-mobile.webp" },
+  { src: "/images/hero/slide4-entry.webp", mobile: "/images/hero/slide4-entry-mobile.webp" },
+  { src: "/images/hero/slide5-network.webp", mobile: "/images/hero/slide5-network-mobile.webp" },
 ];
 
 /** Fade the decorative photo without moving the hero copy or actions. */
@@ -49,13 +57,15 @@ export function HeroPicture() {
   return (
     <>
       <div className="home-hero__picture" aria-hidden="true">
-        {slides.map((src, index) => {
+        {slides.map((slide, index) => {
           if (index !== 0 && !(motionAllowed && status[0])) return null;
           return (
             <img
-              key={src}
+              key={slide.src}
               className={`home-hero__slide${index === active ? " is-active" : index === previous ? " is-previous" : ""}`}
-              src={src}
+              src={slide.src}
+              srcSet={slide.mobile ? `${slide.src} 1600w, ${slide.mobile} 900w` : undefined}
+              sizes={slide.mobile ? "(max-width: 639px) 900px, 1600px" : undefined}
               width={heroPreloadImage.width}
               height={heroPreloadImage.height}
               alt=""

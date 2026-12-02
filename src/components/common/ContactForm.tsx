@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CheckCircle2, AlertTriangle, Info, Loader2, Send } from "lucide-react";
+import { CheckCircle2, AlertTriangle, Info, Loader2, Send, Sparkles } from "lucide-react";
 import { enquirySchema, type EnquiryValues } from "@/lib/validation";
 import { submitEnquiry } from "@/lib/submissions";
 import { Input, Textarea } from "@/components/ui/input";

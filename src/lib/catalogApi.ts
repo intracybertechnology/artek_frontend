@@ -279,6 +279,7 @@ type RawModelDetail = {
   category: { id: number; name: string; slug: string } | null;
   subcategory: { id: number; name: string; slug: string } | null;
   images: RawModelImage[];
+  specifications: { key: string; value: string }[];
 };
 
 type ModelDetailResponse = {
@@ -304,6 +305,8 @@ export type ApiModel = {
   typeName: string | null;
   /** Display images in the API's own order (sort_order, then id). */
   images: ApiModelImage[];
+  /** Key/value specification pairs from the admin form. */
+  specifications: { key: string; value: string }[];
 };
 
 /** Snake_case wire product → ApiModel; image paths get the API base URL prefix. */
@@ -321,6 +324,9 @@ const toModel = (item: RawModelDetail): ApiModel => ({
     id: img.id,
     url: `${API_BASE}${img.image_path}`,
   })),
+  specifications: Array.isArray(item.specifications)
+    ? item.specifications.filter((s) => s.key && s.value).map((s) => ({ key: s.key, value: s.value }))
+    : [],
 });
 
 export type ModelResult =

@@ -239,6 +239,21 @@ export default function ModelDetail() {
         <p className="mt-3 text-base leading-relaxed text-slate-300">{description}</p>
       </section>
 
+      {/* ── Specifications ─────────────────────────────────────────── */}
+      {model.specifications.length > 0 && (
+        <section className="mt-10">
+          <Reveal as="h2" className="text-2xl font-bold text-ink">Specifications</Reveal>
+          <dl className="mt-4 grid gap-3 sm:grid-cols-2 border-t border-white/10 pt-4">
+            {model.specifications.map((spec) => (
+              <div key={spec.key} className="flex flex-col gap-1">
+                <dt className="text-sm font-medium text-slate-300">{spec.key}</dt>
+                <dd className="text-sm text-slate-100">{spec.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
       {/* ── Quote CTA — the same query string as the model card ─────── */}
       <div className="mt-8">
         <Button asChild size="lg">

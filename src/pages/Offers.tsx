@@ -165,7 +165,7 @@ export default function Offers() {
             </section>
 
             {/* Terms */}
-            <section className="min-w-0">
+            {/* <section className="min-w-0">
               <Reveal>
                 <h2 className="text-2xl font-bold text-ink sm:text-3xl">Offer terms</h2>
               </Reveal>
@@ -177,7 +177,7 @@ export default function Offers() {
                   </div>
                 ))}
               </dl>
-            </section>
+            </section> */}
 
             {/* FAQ */}
             <section className="min-w-0">

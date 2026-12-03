@@ -14,6 +14,7 @@ import {
 } from "@/admin/lib/api";
 import { useAuth } from "@/admin/lib/auth";
 import { CategoryFormDialog } from "@/admin/components/CategoryFormDialog";
+import { SearchableSelect } from "@/admin/components/SearchableSelect";
 import type {
   AdminBrand,
   AdminCategoryDetail,
@@ -505,52 +506,32 @@ export default function ProductFormPage() {
                 </div>
                 <div className="space-y-2">
                   <Label>Brand</Label>
-                  <Select
+                  <SearchableSelect
                     value={brandId}
-                    onValueChange={(v) => setBrandId(v)}
+                    onChange={(v) => setBrandId(v)}
+                    options={brands.map((b) => ({ value: String(b.id), label: b.name }))}
+                    placeholder="Choose a brand"
+                    emptyMessage="No brands found"
+                    aria-label="Brand"
                     aria-invalid={showBrandError}
-                  >
-                    <SelectTrigger
-                      className="w-full"
-                      aria-label="Brand"
-                      onBlur={() => setTouched((t) => ({ ...t, brandId: true }))}
-                    >
-                      <SelectValue placeholder="Choose a brand" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {brands.map((b) => (
-                        <SelectItem key={b.id} value={String(b.id)}>
-                          {b.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    onBlur={() => setTouched((t) => ({ ...t, brandId: true }))}
+                  />
                   {showBrandError && <span className="text-xs text-destructive">Brand is required.</span>}
                 </div>
               </div>
 
                 <div className="space-y-2">
                   <Label>Category</Label>
-                  <Select
+                  <SearchableSelect
                     value={categoryId}
-                    onValueChange={(v) => { setCategoryId(v); setSubcategoryId(""); }}
+                    onChange={(v) => { setCategoryId(v); setSubcategoryId(""); }}
+                    options={categories.map((c) => ({ value: String(c.id), label: c.name }))}
+                    placeholder="Choose a category"
+                    emptyMessage="No categories found"
+                    aria-label="Category"
                     aria-invalid={showCategoryError}
-                  >
-                    <SelectTrigger
-                      className="w-full"
-                      aria-label="Category"
-                      onBlur={() => setTouched((t) => ({ ...t, categoryId: true }))}
-                    >
-                      <SelectValue placeholder="Choose a category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {categories.map((c) => (
-                        <SelectItem key={c.id} value={String(c.id)}>
-                          {c.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                    onBlur={() => setTouched((t) => ({ ...t, categoryId: true }))}
+                  />
                   {showCategoryError && <span className="text-xs text-destructive">Category is required.</span>}
                 </div>
                 <div className="space-y-2">

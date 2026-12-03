@@ -80,11 +80,14 @@ async function main() {
   // /admin address must serve the empty client app — never a prerendered
   // page, never the 404 page. dist/index.html is the prerendered home page,
   // so the untouched vite template is preserved as a dedicated file here.
+  // The shell also serves model detail URLs via Vercel rewrite, so it must
+  // not have a canonical link or og:url.
   const spaShell = injectSeo(template, {
-    title: "Admin Portal | ARTEK Computers LLC",
+    title: "ARTEK Computers",
     description: "ARTEK Computers LLC Admin Portal",
     path: "/admin",
-    noindex: true,
+    noindex: false,
+    skipCanonicalAndOgUrl: true,
   });
   writeFileSync(path.join(DIST, "spa-shell.html"), spaShell);
   console.log("generated SPA shell: spa-shell.html (admin routes)");
@@ -95,14 +98,14 @@ async function main() {
 function escapeHtml(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
-function injectSeo(html, { title, description, path: pagePath, noindex, ogType = "website", publishedTime, modifiedTime, ogImage, productImage = false, preloadImage }) {
+function injectSeo(html, { title, description, path: pagePath, noindex, ogType = "website", publishedTime, modifiedTime, ogImage, productImage = false, preloadImage, skipCanonicalAndOgUrl = false }) {
   const safeTitle = escapeHtml(title);
   const safeDesc = escapeHtml(description);
   /* replace the template's fallback title + description + canonical */
   html = html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${safeTitle}</title>`)
     .replace(/<meta\s+name="description"[\s\S]*?\/>/, `<meta name="description" content="${safeDesc}" />`)
-    .replace(/<link\s+rel="canonical"[\s\S]*?\/>/, `<link rel="canonical" href="${escapeHtml(pagePath)}" />`)
+    .replace(/<link\s+rel="canonical"[\s\S]*?\/>/, skipCanonicalAndOgUrl ? "" : `<link rel="canonical" href="${escapeHtml(pagePath)}" />`)
     .replace(/<meta\s+property="og:type"[\s\S]*?\/>/, `<meta property="og:type" content="${escapeHtml(ogType)}" />`);
 
   /* per-route OG tags (JSON-LD is NOT injected here — <SEOHead /> bakes the
@@ -111,7 +114,7 @@ function injectSeo(html, { title, description, path: pagePath, noindex, ogType =
   const og =
     `<meta property="og:title" content="${safeTitle}" />\n    ` +
     `<meta property="og:description" content="${safeDesc}" />\n    ` +
-    `<meta property="og:url" content="${escapeHtml(pagePath)}" />\n    ` +
+    (skipCanonicalAndOgUrl ? "" : `<meta property="og:url" content="${escapeHtml(pagePath)}" />\n    `) +
     (ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}" />\n    ` : "") +
     /* product og:images are the generated 1000x750 pictures — declare the size */
     (ogImage && productImage ? `<meta property="og:image:width" content="1000" />\n    ` : "") +

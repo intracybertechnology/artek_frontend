@@ -3,8 +3,8 @@ import { PackageIcon, PencilIcon, RotateCcwIcon, SearchIcon, Trash2Icon } from "
 import { useNavigate } from "react-router-dom";
 import {
   deleteProduct,
+  listAdminCategories,
   listBrands,
-  listCategories,
   listProducts,
   restoreProduct,
 } from "@/admin/lib/api";
@@ -103,7 +103,7 @@ export function ProductsPage() {
   // Filter dropdowns are loaded once.
   useEffect(() => {
     let cancelled = false;
-    listCategories()
+    listAdminCategories()
       .then((r) => { if (!cancelled) setCategories(r.categories ?? []); })
       .catch(() => undefined);
     listBrands()

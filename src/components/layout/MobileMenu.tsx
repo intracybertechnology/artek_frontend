@@ -4,7 +4,8 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { ArrowRight, ChevronDown, Menu, Phone, X } from "lucide-react";
 import { activeNavTo, navItems } from "@/data/navigation";
-import { menuGroupOrder, productGroups, slugify, topBrands } from "@/data/catalog";
+import { slugify, topBrands } from "@/data/catalog";
+import { mergedMenuCategories, useMergedCategories } from "@/lib/categories";
 import { company } from "@/data/company";
 import { cn } from "@/lib/utils";
 
@@ -32,12 +33,9 @@ export function MobileMenu() {
   // Close (and unlock body scroll) if the route changes while open.
   useEffect(() => { setOpen(false); }, [pathname]);
 
-  /** Groups in menu order: menuGroupOrder first, unlisted slugs after (stable). */
-  const menuGroupRank = (slug: string) => {
-    const i = menuGroupOrder.indexOf(slug);
-    return i === -1 ? menuGroupOrder.length : i;
-  };
-  const orderedGroups = [...productGroups].sort((a, b) => menuGroupRank(a.slug) - menuGroupRank(b.slug));
+  /** Categories in menu order: the API merge of catalog.ts + /api/categories. */
+  const { categories } = useMergedCategories();
+  const orderedGroups = mergedMenuCategories(categories);
 
   const plainItemsFor = (paths: readonly string[]) =>
     navItems.filter((item) => paths.includes(item.to));
@@ -214,7 +212,7 @@ export function MobileMenu() {
                             {orderedGroups.map((g) => (
                               <Accordion.Item key={g.slug} value={g.slug} className="border-t border-slate-100">
                                 <Accordion.Trigger className="group flex w-full min-h-[44px] items-center justify-between gap-3 pl-4 pr-2 text-[13.5px] font-bold text-slate-900 outline-none transition-colors hover:text-blue-700 hover:underline focus-visible:ring-2 focus-visible:ring-blue-600">
-                                  <span className="flex-1 text-left">{g.title}</span>
+                                  <span className="flex-1 text-left">{g.name}</span>
                                   <ChevronDown
                                     className="size-3.5 shrink-0 text-slate-400 transition-transform duration-200 group-data-[state=open]:rotate-180"
                                     aria-hidden="true"
@@ -223,13 +221,13 @@ export function MobileMenu() {
                                 <Accordion.Content>
                                   <ul className="pb-2 pl-6">
                                     {g.items.map((item) => (
-                                      <li key={item}>
+                                      <li key={item.slug}>
                                         <Link
-                                          to={`/products/${g.slug}/${slugify(item)}`}
+                                          to={`/products/${g.slug}/${item.slug}`}
                                           onClick={close}
                                           className="block py-1.5 text-[13px] text-slate-900 transition-colors hover:text-blue-700 hover:underline"
                                         >
-                                          {item}
+                                          {item.name}
                                         </Link>
                                       </li>
                                     ))}

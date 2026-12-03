@@ -191,10 +191,18 @@ export const fetchSubcategoryBrands = async (subcategorySlug: string): Promise<s
 /** Sort orders the products API accepts for the model grid. */
 export type ModelsPageSort = "created_asc" | "created_desc" | "name";
 
+/** Which catalogue slice the grid lists. Exactly one slug is set. */
+export interface ModelsFilter {
+  /** Category slug — every model of the category (generic API-category pages). */
+  category?: string;
+  /** Subcategory slug — the models of one product type (product type pages). */
+  subcategory?: string;
+}
+
 export interface PaginatedModelsQuery {
   /** 1-based page of the grid. */
   page?: number;
-  /** Models per page — the grid uses 12. */
+  /** Models per page — the grids use 12. */
   limit?: number;
   sort?: ModelsPageSort;
   /** Free-text search — matched against name, model number and brand on the server. */
@@ -211,20 +219,22 @@ export interface PaginatedModelsPage {
 }
 
 /**
- * One server-paginated page of a product type's models, oldest first
- * by default (created_asc) so new models appear at the end of the grid.
+ * One server-paginated page of a category's or a product type's models,
+ * oldest first by default (created_asc) so new models appear at the end
+ * of the grid.
  *
  * Resolves with safe defaults ([], 0, 1, 1) when the request fails or
  * the response is malformed, so callers can render "nothing" without
  * guarding against undefined fields.
  */
 export const fetchPaginatedModels = async (
-  subcategorySlug: string,
+  filter: ModelsFilter,
   q: PaginatedModelsQuery = {},
 ): Promise<PaginatedModelsPage> => {
   try {
     const res = await apiGetQ<ProductsResponse>("/api/products", {
-      subcategory: subcategorySlug,
+      category: filter.category,
+      subcategory: filter.subcategory,
       page: q.page ?? 1,
       limit: q.limit ?? 12,
       sort: q.sort ?? "created_asc",

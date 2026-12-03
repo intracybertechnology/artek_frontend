@@ -9,6 +9,15 @@ import { Reveal } from "@/components/common/Reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useQuerySearch } from "@/hooks/useQuerySearch";
+import {
+  findMergedCategory,
+  findMergedType,
+  useMergedCategories,
+  type MergedCategory,
+  type MergedType,
+} from "@/lib/categories";
+import { ApiModelsSection } from "@/components/common/ApiModelsSection";
 import { brandDetails, brandGroups, getProduct, slugify } from "@/data/catalog";
 import { productContent } from "@/data/productContent";
 import { company } from "@/data/company";
@@ -88,55 +97,47 @@ function ModelsSection({
   /** The product type's own picture — the card fallback when a model has no photo. */
   typeImage?: string;
 }) {
-  const [searchText, setSearchText] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
+  const { text, setText, applied, apply, clear } = useQuerySearch();
   const [sort, setSort] = useState<ModelsPageSort>("created_asc");
   const [page, setPage] = useState(1);
   const [data, setData] = useState<PaginatedModelsPage | null>(null);
   /** True while a page is loading — the previous grid stays visible meanwhile. */
   const [pending, setPending] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
+  const lastAppliedRef = useRef(applied);
 
-  /* The grid page — refetched whenever a control changes. */
+  /* The grid page — refetched whenever a control changes. The search box is
+     debounced 300 ms and synced with ?q= (useQuerySearch); Enter and the
+     Search button apply it immediately. A new search restarts from page 1. */
   useEffect(() => {
     let active = true;
     setPending(true);
-    fetchPaginatedModels(productSlug, {
-      page,
+    const requestPage = lastAppliedRef.current !== applied ? 1 : page;
+    lastAppliedRef.current = applied;
+    fetchPaginatedModels({ subcategory: productSlug }, {
+      page: requestPage,
       limit: MODELS_PAGE_SIZE,
       sort,
-      search: appliedSearch || undefined,
+      search: applied || undefined,
     }).then((res) => {
       /* fetchPaginatedModels always resolves — failures come back as safe defaults. */
       if (!active) return;
       setData(res);
+      setPage(requestPage);
       setPending(false);
     });
     return () => {
       active = false;
     };
-  }, [productSlug, page, sort, appliedSearch]);
-
-  /* Search box: debounced 300 ms; Enter and the Search button apply immediately. */
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setAppliedSearch(searchText.trim());
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchText]);
+  }, [productSlug, page, sort, applied]);
 
   /* Nothing before the first page arrives; nothing when the product type
      has no models. A search that filters to zero keeps the toolbar. */
-  if (!data || (data.total === 0 && !appliedSearch)) return null;
+  if (!data || (data.total === 0 && !applied)) return null;
 
   const totalPages = data.totalPages;
   const from = Math.min((page - 1) * MODELS_PAGE_SIZE + 1, data.total);
   const to = Math.min(page * MODELS_PAGE_SIZE, data.total);
-  const applySearch = () => {
-    setAppliedSearch(searchText.trim());
-    setPage(1);
-  };
   const gotoPage = (next: number) => {
     setPage(next);
     requestAnimationFrame(() => sectionRef.current?.scrollIntoView({ block: "start" }));
@@ -149,9 +150,13 @@ function ModelsSection({
 
         {/* Toolbar: result count, sort and search — all handled by the server */}
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-text-muted" role="status">
-            Showing {from}–{to} of {data.total} results
-          </p>
+          {data.total > 0 ? (
+            <p className="text-xs text-text-muted" role="status">
+              Showing {from}–{to} of {data.total} results
+            </p>
+          ) : (
+            <span />
+          )}
           <div className="flex flex-wrap items-center gap-2">
             {/* Sort — Default is oldest first, so new models appear at the end */}
             <Select value={sort} onValueChange={(v) => { setSort(v as ModelsPageSort); setPage(1); }}>
@@ -166,49 +171,65 @@ function ModelsSection({
             </Select>
             <Input
               type="search"
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault();
-                  applySearch();
+                  apply();
                 }
               }}
               placeholder="Search models in this category"
               aria-label="Search models in this category"
               className="w-56"
             />
-            <Button variant="outline" size="sm" type="button" onClick={applySearch}>
+            <Button variant="outline" size="sm" type="button" onClick={apply}>
               Search
             </Button>
+            {(text !== "" || applied !== "") && (
+              <Button variant="outline" size="sm" type="button" onClick={clear}>
+                Clear
+              </Button>
+            )}
           </div>
         </div>
 
         {/* Grid — 4 columns on desktop, 3 on large tablet, 2 on small tablet,
             1 on phone. While the next page loads the previous one stays
             (dimmed) so the height never collapses. */}
-        <ul
-          aria-busy={pending}
-          className={cn(
-            "mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
-            pending && "pointer-events-none opacity-60",
-          )}
-        >
-          {data.products.map((product) => (
-            <ModelCard
-              key={product.id}
-              brand={{ name: product.brandName ?? "" }}
-              modelCode={product.modelNumber}
-              typeLabel={product.type ?? name}
-              availability={product.availability}
-              imageUrl={product.image}
-              typeImage={typeImage}
-              modelSlug={product.slug}
-              groupSlug={groupSlug}
-              productSlug={productSlug}
-            />
-          ))}
-        </ul>
+        {data.total > 0 ? (
+          <ul
+            aria-busy={pending}
+            className={cn(
+              "mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4",
+              pending && "pointer-events-none opacity-60",
+            )}
+          >
+            {data.products.map((product) => (
+              <ModelCard
+                key={product.id}
+                brand={{ name: product.brandName ?? "" }}
+                modelCode={product.modelNumber}
+                typeLabel={product.type ?? name}
+                availability={product.availability}
+                imageUrl={product.image}
+                typeImage={typeImage}
+                modelSlug={product.slug}
+                groupSlug={groupSlug}
+                productSlug={productSlug}
+              />
+            ))}
+          </ul>
+        ) : (
+          <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-6">
+            <p className="text-sm text-slate-300">
+              No models match “{applied}”. Try a different search or clear it.
+            </p>
+            <Button variant="outline" size="sm" className="mt-4" type="button" onClick={clear}>
+              Clear search
+            </Button>
+          </div>
+        )}
 
         {/* Pager — hidden while everything fits on one page */}
         {totalPages > 1 && (
@@ -246,9 +267,68 @@ function ModelsSection({
   );
 }
 
+/**
+ * Generic template for an API-only product type (/products/<category>/<type>
+ * where the type has no catalog.ts entry): title, description and the model
+ * grid straight from the products API — with the search, Load more and
+ * no-results states from ApiModelsSection.
+ */
+function ApiTypeTemplate({ category, type }: { category: MergedCategory; type: MergedType }) {
+  useEffect(() => {
+    document.title = `${type.name} in Dubai, UAE | Artek Computers LLC`;
+  }, [type.name]);
+
+  const intro =
+    type.description ||
+    `${type.name} from our ${category.name} range, supplied and supported by Artek Computers LLC in Dubai.`;
+  const quoteTo = `/contact?product=${encodeURIComponent(type.name)}&category=${encodeURIComponent(category.name)}`;
+
+  return (
+    <DetailPageLayout
+      title={`${type.name} in Dubai, UAE`}
+      intro={intro}
+      breadcrumbs={[
+        { label: "Home", to: "/" },
+        { label: "Products", to: "/products" },
+        { label: category.name, to: `/products/${category.slug}` },
+        { label: type.name, to: `/products/${category.slug}/${type.slug}` },
+      ]}
+      primaryCta={{ label: "Request a Free Quote", href: quoteTo }}
+      callHref={company.phoneHref}
+      sidebarTitle={`More ${category.name.toUpperCase()}`}
+      sidebarLinks={category.items
+        .filter((t) => t.slug !== type.slug)
+        .map((t) => ({ label: t.name, to: `/products/${category.slug}/${t.slug}` }))}
+      sidebarAllLink={{ label: "All products", to: "/products" }}
+      bottomCtaTitle={type.name}
+      seo={{
+        title: `${type.name} in Dubai, UAE | Artek Computers LLC`,
+        description: intro,
+        canonical: `/products/${category.slug}/${type.slug}`,
+      }}
+    >
+      <ApiModelsSection
+        name={type.name}
+        subcategorySlug={type.slug}
+        fallbackGroupSlug={category.slug}
+        fallbackProductSlug={type.slug}
+      />
+    </DetailPageLayout>
+  );
+}
+
 /** One product: description, benefits, backend models and brand logos. */
 export default function ProductDetail() {
   const { group: groupSlug, product: productSlug } = useParams<{ group: string; product: string }>();
+  const { categories } = useMergedCategories();
+
+  /* API-only product type (no catalog.ts entry) → generic template. */
+  const apiCategory = groupSlug ? findMergedCategory(categories, groupSlug) : undefined;
+  const apiType = apiCategory && productSlug ? findMergedType(apiCategory, productSlug) : undefined;
+  if (apiType && !apiType.fromCatalog) {
+    return <ApiTypeTemplate category={apiCategory!} type={apiType} />;
+  }
+
   const product = groupSlug && productSlug ? getProduct(groupSlug, productSlug) : undefined;
   const { group, name, detail } = product ?? {};
 

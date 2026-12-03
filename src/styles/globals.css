@@ -636,6 +636,39 @@ body {
   --input: #e4e2dd;
   --ring: #0a0a0b;
 
+  /* Tailwind utilities read the --color-* / --radius-* aliases. @theme
+     declares them on :root, where the tokens above are NOT in scope, so
+     there they compute to nothing (guaranteed-invalid) and every descendant
+     inherits that — transparent primary buttons on the warm-white admin
+     background, square corners, no focus rings (the same trap documented
+     in src/admin/components/ui/sheet.tsx for --card). Re-declaring the
+     aliases HERE, where the tokens are defined, makes every utility
+     resolve inside .admin-portal only; :root keeps its own (undefined)
+     values, so the public site renders exactly as before. */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
   background-color: var(--background);
   color: var(--foreground);
 }

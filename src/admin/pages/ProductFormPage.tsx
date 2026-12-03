@@ -6,15 +6,17 @@ import {
   deleteProductImage,
   getProduct,
   getProductBySlug,
+  listAdminCategories,
   listBrands,
-  listCategories,
   setPrimaryImage,
   updateProduct,
   uploadProductImages,
 } from "@/admin/lib/api";
+import { useAuth } from "@/admin/lib/auth";
+import { CategoryFormDialog } from "@/admin/components/CategoryFormDialog";
 import type {
   AdminBrand,
-  AdminCategory,
+  AdminCategoryDetail,
   AdminProduct,
   AdminProductImage,
   ProductAvailability,
@@ -69,6 +71,7 @@ export default function ProductFormPage() {
   const navigate = useNavigate();
   const params = useParams<{ id?: string }>();
   const isEdit = Boolean(params.id);
+  const { role } = useAuth();
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -87,7 +90,7 @@ export default function ProductFormPage() {
   const [isActive, setIsActive] = useState(true);
   const [specs, setSpecs] = useState<SpecRow[]>([]);
 
-  const [categories, setCategories] = useState<AdminCategory[]>([]);
+  const [categories, setCategories] = useState<AdminCategoryDetail[]>([]);
   const [brands, setBrands] = useState<AdminBrand[]>([]);
   const [subcategories, setSubcategories] = useState<{ id: string; name: string; slug: string }[]>([]);
   const [catsError, setCatsError] = useState<string | null>(null);
@@ -101,8 +104,10 @@ export default function ProductFormPage() {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [filePreviews, setFilePreviews] = useState<string[]>([]);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  /** "Add subcategory" dialog — super admin shortcut next to the select. */
+  const [subDialogOpen, setSubDialogOpen] = useState(false);
 
-  const categoryRef = useRef<AdminCategory | null>(null);
+  const categoryRef = useRef<AdminCategoryDetail | null>(null);
   const clearError = () => setError(null);
   const clearSuccess = () => setSuccess(null);
   // A successful save leaves the form without stale field errors.
@@ -116,7 +121,7 @@ export default function ProductFormPage() {
     let cancelled = false;
     setCatsSettled(false);
     setBrandsSettled(false);
-    listCategories()
+    listAdminCategories()
       .then((r) => {
         if (!cancelled) { setCategories(r.categories ?? []); setCatsError(null); setCatsSettled(true); }
       })
@@ -138,6 +143,20 @@ export default function ProductFormPage() {
       setSubcategoryId("");
     }
   }, [categoryId, categories, subcategoryId]);
+
+  // "Add subcategory" shortcut (super admin only): saves the new subcategory
+  // into the selected category, refreshes both dropdowns and selects the new one.
+  const canManageCategories = role === "super_admin";
+  const onSubcategoryCreated = async (saved: { id: string; name: string; slug: string }) => {
+    setSuccess(`Subcategory “${saved.name}” added.`);
+    try {
+      const res = await listAdminCategories();
+      setCategories(res.categories ?? []);
+    } catch {
+      /* Keep the current list — the new id is still selected below. */
+    }
+    if (saved.id) setSubcategoryId(String(saved.id));
+  };
 
   // Edit mode: load the existing product.
   useEffect(() => {
@@ -535,7 +554,21 @@ export default function ProductFormPage() {
                   {showCategoryError && <span className="text-xs text-destructive">Category is required.</span>}
                 </div>
                 <div className="space-y-2">
-                  <Label>Subcategory</Label>
+                  <div className="flex items-center justify-between gap-2">
+                    <Label>Subcategory</Label>
+                    {canManageCategories && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        type="button"
+                        disabled={!categoryId}
+                        onClick={() => setSubDialogOpen(true)}
+                      >
+                        <PlusIcon className="size-3.5" />
+                        Add subcategory
+                      </Button>
+                    )}
+                  </div>
                   <Select
                     value={subcategoryId}
                     onValueChange={(v) => setSubcategoryId(v)}
@@ -796,6 +829,16 @@ export default function ProductFormPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {subDialogOpen && categoryId && (
+        <CategoryFormDialog
+          mode="create"
+          kind="subcategory"
+          parentId={categoryId}
+          onClose={() => setSubDialogOpen(false)}
+          onSaved={onSubcategoryCreated}
+        />
       )}
     </div>
   );

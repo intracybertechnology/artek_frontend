@@ -451,8 +451,11 @@ export const getBrand = (brandSlug: string) => {
   return undefined;
 };
 
+/** One row of getBrandProducts — a product name and the group page it links to. */
+export type BrandProduct = { groupSlug: string; groupTitle: string; name: string };
+
 /** Products a brand page lists: detail.products if set, else every item of the product groups tied to the brand's group. */
-export const getBrandProducts = (brandSlug: string) => {
+export const getBrandProducts = (brandSlug: string): BrandProduct[] => {
   const brand = getBrand(brandSlug);
   if (!brand) return [];
   const names = brand.detail.products
@@ -462,6 +465,7 @@ export const getBrandProducts = (brandSlug: string) => {
     return group ? [{ groupSlug: group.slug, groupTitle: group.title, name }] : [];
   });
 };
+
 
 /** WhatsApp link with a pre-filled message, using the company's WhatsApp number. */
 export const whatsappLink = (text: string): string | null =>

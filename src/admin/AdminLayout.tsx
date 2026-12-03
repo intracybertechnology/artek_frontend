@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { Link, Navigate, Outlet, useLocation } from "react-router-dom";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { LayoutListIcon, PackageIcon, QuoteIcon, LogOutIcon, FileText, MenuIcon, XIcon } from "lucide-react";
+import { LayoutListIcon, PackageIcon, QuoteIcon, LogOutIcon, FileText, ListTreeIcon, MenuIcon, XIcon } from "lucide-react";
 import { AuthProvider, useAuth } from "./lib/auth";
 import type { AdminRole } from "./lib/types";
 import { cn } from "./lib/utils";
@@ -71,6 +71,12 @@ const NAV: { label: string; to: string; icon: ReactNode; roles: AdminRole[] }[] 
     to: "/admin/products",
     icon: <PackageIcon className="size-4" />,
     roles: ["super_admin", "admin"],
+  },
+  {
+    label: "Categories",
+    to: "/admin/categories",
+    icon: <ListTreeIcon className="size-4" />,
+    roles: ["super_admin"],
   },
   {
     label: "Testimonials",
@@ -232,6 +238,7 @@ function AdminShell() {
 const PAGE_TITLES: { prefix: string; label: string }[] = [
   { prefix: "/admin/quotes", label: "Quotes" },
   { prefix: "/admin/products", label: "Products" },
+  { prefix: "/admin/categories", label: "Categories" },
   { prefix: "/admin/testimonials", label: "Testimonials" },
   { prefix: "/admin/insights", label: "Insights" },
 ];

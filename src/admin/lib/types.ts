@@ -93,11 +93,46 @@ export type AdminProductImage = {
   sort_order: number;
 };
 
+/** Public category shape — GET /api/categories (active only, nested). */
 export type AdminCategory = {
   id: string;
   name: string;
   slug: string;
-  subcategories: { id: string; name: string; slug: string }[];
+  description: string | null;
+  sort_order: number;
+  subcategories: PublicSubcategory[];
+};
+
+/** One nested subcategory of the public/admin category lists. */
+export type PublicSubcategory = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  sort_order: number;
+};
+
+/** Admin category shape — GET /api/admin/categories, plus is_active and product_count. */
+export type AdminCategoryDetail = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  sort_order: number;
+  is_active: boolean;
+  product_count: number;
+  subcategories: AdminSubcategoryDetail[];
+};
+
+/** Admin subcategory shape — nested in AdminCategoryDetail.subcategories. */
+export type AdminSubcategoryDetail = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  sort_order: number;
+  is_active: boolean;
+  product_count: number;
 };
 
 export type AdminBrand = {

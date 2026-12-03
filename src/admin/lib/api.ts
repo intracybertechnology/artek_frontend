@@ -5,11 +5,12 @@
 import { API_BASE, apiDelete, apiGet, apiGetQ, apiPatch, apiPost, type ApiError } from "@/lib/api";
 import type {
   AdminBrand,
-  AdminCategory,
+  AdminCategoryDetail,
   AdminPost,
   AdminPostDetail,
   AdminProduct,
   AdminProductImage,
+  AdminSubcategoryDetail,
   AdminTestimonial,
   AdminUser,
   PostStatus,
@@ -126,8 +127,42 @@ export const deleteProduct = (id: string) =>
 export const restoreProduct = (id: string) =>
   apiPost<{ success: boolean }>(`/api/products/${id}/restore`, {});
 
-export const listCategories = () =>
-  apiGet<{ success: boolean; categories: AdminCategory[] }>("/api/categories");
+// ── Categories (admin, super admin only) ───────────────────────────────────
+
+/** GET /api/admin/categories — the full tree with is_active and product_count. */
+export const listAdminCategories = () =>
+  apiGet<{ success: boolean; categories: AdminCategoryDetail[] }>("/api/admin/categories");
+
+/** Create / update body — every field optional after the name. */
+export interface CategoryBody {
+  name: string;
+  slug?: string;
+  description?: string;
+  sort_order?: number;
+  is_active?: boolean;
+}
+
+/** POST /api/admin/categories — create a category. */
+export const createCategory = (body: CategoryBody) =>
+  apiPost<{ success: boolean; category?: AdminCategoryDetail }>("/api/admin/categories", body);
+
+/**
+ * PATCH /api/admin/categories/:id — edit and/or toggle a category.
+ * `confirm` retries a 409 ("has active products") after the user confirms.
+ */
+export const updateCategory = (id: string, body: Partial<CategoryBody> & { confirm?: boolean }) =>
+  apiPatch<{ success: boolean; category?: AdminCategoryDetail }>(`/api/admin/categories/${id}`, body);
+
+/** POST /api/admin/subcategories — create a subcategory inside a category. */
+export const createSubcategory = (categoryId: string, body: Omit<CategoryBody, "name"> & { name: string }) =>
+  apiPost<{ success: boolean; subcategory?: AdminSubcategoryDetail }>("/api/admin/subcategories", {
+    category_id: categoryId,
+    ...body,
+  });
+
+/** PATCH /api/admin/subcategories/:id — edit and/or toggle a subcategory. */
+export const updateSubcategory = (id: string, body: Partial<CategoryBody> & { confirm?: boolean }) =>
+  apiPatch<{ success: boolean; subcategory?: AdminSubcategoryDetail }>(`/api/admin/subcategories/${id}`, body);
 
 export const listBrands = () =>
   apiGet<{ success: boolean; brands: AdminBrand[] }>("/api/brands");

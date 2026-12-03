@@ -27,6 +27,7 @@ import { AdminLayout, AdminShell, PublicOnly, RoleGuard } from "@/admin/AdminLay
 import { LoginPage } from "@/admin/pages/LoginPage";
 import { QuotesPage } from "@/admin/pages/QuotesPage";
 import { ProductsPage } from "@/admin/pages/ProductsPage";
+import { CategoriesPage } from "@/admin/pages/CategoriesPage";
 import ProductFormPage from "@/admin/pages/ProductFormPage";
 import { TestimonialsPage } from "@/admin/pages/TestimonialsPage";
 import TestimonialFormPage from "@/admin/pages/TestimonialFormPage";
@@ -52,6 +53,8 @@ export function AppRoutes() {
           <Route path="products" element={<RoleGuard allow={["super_admin", "admin"]}><ProductsPage /></RoleGuard>} />
           <Route path="products/new" element={<RoleGuard allow={["super_admin", "admin"]}><ProductFormPage /></RoleGuard>} />
           <Route path="products/:id/edit" element={<RoleGuard allow={["super_admin", "admin"]}><ProductFormPage /></RoleGuard>} />
+          {/* Categories are super admin only. */}
+          <Route path="categories" element={<RoleGuard allow={["super_admin"]}><CategoriesPage /></RoleGuard>} />
           <Route path="testimonials" element={<RoleGuard allow={["super_admin", "admin"]}><TestimonialsPage /></RoleGuard>} />
           <Route path="testimonials/new" element={<RoleGuard allow={["super_admin", "admin"]}><TestimonialFormPage /></RoleGuard>} />
           <Route path="testimonials/:id/edit" element={<RoleGuard allow={["super_admin", "admin"]}><TestimonialFormPage /></RoleGuard>} />

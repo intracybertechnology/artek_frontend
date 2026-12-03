@@ -5,17 +5,15 @@ import { Breadcrumbs } from "@/components/common/Breadcrumbs";
 import { Button } from "@/components/ui/button";
 import { Reveal } from "@/components/common/Reveal";
 import { company } from "@/data/company";
-import { menuGroupOrder, productGroups, slugify } from "@/data/catalog";
+import { mergedMenuCategories, useMergedCategories } from "@/lib/categories";
 
 /** Product index: every category and its items, each with a quote action. */
 export default function Products() {
   const { hash } = useLocation();
 
-  const mgRank = (slug: string) => {
-    const i = menuGroupOrder.indexOf(slug);
-    return i === -1 ? menuGroupOrder.length : i;
-  };
-  const orderedGroups = [...productGroups].sort((a, b) => mgRank(a.slug) - mgRank(b.slug));
+  /** Categories in menu order: the API merge of catalog.ts + /api/categories. */
+  const { categories } = useMergedCategories();
+  const orderedGroups = mergedMenuCategories(categories);
 
   /* react-router doesn't scroll to hash anchors on client navigation — do it after render */
   useEffect(() => {
@@ -57,7 +55,7 @@ export default function Products() {
               href={`#${g.slug}`}
               className="shrink-0 rounded-full border border-white/15 px-4 py-1.5 text-xs font-semibold text-slate-300 transition-colors hover:border-white/40 hover:text-white"
             >
-              {g.title}
+              {g.name}
             </a>
           ))}
         </div>
@@ -71,33 +69,33 @@ export default function Products() {
                 <div>
                   <Reveal as="h2" id={`${g.slug}-heading`} className="text-2xl font-bold text-ink">
                     <Link to={`/products/${g.slug}`} className="hover:text-accent-600">
-                      {g.title}
+                    {g.name}
                     </Link>
                   </Reveal>
-                  <p className="mt-1 max-w-2xl text-sm text-slate-300">{g.intro}</p>
+                  <p className="mt-1 max-w-2xl text-sm text-slate-300">{g.description}</p>
                 </div>
               </div>
 
               {g.items.length > 0 ? (
               <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {g.items.map((name) => {
+                {g.items.map((item) => {
                   return (
                     <li
-                      key={name}
-                      id={slugify(name)}
+                      key={item.slug}
+                      id={item.slug}
                       className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-4"
                     >
                       <Link
-                        to={`/products/${g.slug}/${slugify(name)}`}
+                        to={`/products/${g.slug}/${item.slug}`}
                         className="text-sm font-semibold text-ink underline-offset-4 transition-colors hover:text-accent-600 hover:underline"
                       >
-                        {name}
+                        {item.name}
                       </Link>
                       <span className="flex shrink-0 items-center gap-2">
                         <Link
-                          to={`/contact?product=${encodeURIComponent(name)}&category=${encodeURIComponent(g.title)}`}
+                          to={`/contact?product=${encodeURIComponent(item.name)}&category=${encodeURIComponent(g.name)}`}
                           rel="nofollow"
-                          aria-label={`Request a quote for ${name}`}
+                          aria-label={`Request a quote for ${item.name}`}
                           className="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                         >
                           Get a quote
@@ -111,7 +109,7 @@ export default function Products() {
                 <div className="mt-6 flex flex-col items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-6">
                   <p className="text-sm text-slate-300">No products listed yet.</p>
                   <Link
-                    to={`/contact?category=${encodeURIComponent(g.title)}`}
+                    to={`/contact?category=${encodeURIComponent(g.name)}`}
                     className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
                   >
                     Get a quote

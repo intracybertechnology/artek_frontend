@@ -2,11 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { ArrowRight, ChevronDown, ChevronRight } from "lucide-react";
 import { activeNavTo, navItems } from "@/data/navigation";
-import { menuGroupOrder, productGroups, slugify, topBrands } from "@/data/catalog";
+import { slugify, topBrands } from "@/data/catalog";
+import { mergedMenuCategories, useMergedCategories, type MergedCategory } from "@/lib/categories";
 import { Logo } from "@/components/layout/Logo";
 import { MobileMenu } from "@/components/layout/MobileMenu";
 import { useScrolled } from "@/hooks/useReveal";
 import { cn } from "@/lib/utils";
+
+/** One mega-menu category — catalog groups and API-only categories alike. */
+type MegaMenuGroup = Pick<MergedCategory, "slug" | "name" | "description" | "items">;
 
 
 /**
@@ -40,14 +44,18 @@ export function Navbar() {
   const panelScrollRef = useRef<HTMLDivElement>(null);
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  /** Groups in menu order: menuGroupOrder first, unlisted slugs after (stable). */
-  const orderedGroups = useMemo(() => {
-    const rank = (slug: string) => {
-      const i = menuGroupOrder.indexOf(slug);
-      return i === -1 ? menuGroupOrder.length : i;
-    };
-    return [...productGroups].sort((a, b) => rank(a.slug) - rank(b.slug));
-  }, []);
+  /** Categories in menu order: the API merge of catalog.ts + /api/categories
+   *  (menuGroupOrder first, unlisted catalog slugs after, API-only categories last). */
+  const { categories } = useMergedCategories();
+  const orderedGroups = useMemo<MegaMenuGroup[]>(
+    () => mergedMenuCategories(categories).map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      description: c.description,
+      items: c.items,
+    })),
+    [categories],
+  );
 
   // The menu always opens on the first category in the order.
   useEffect(() => {
@@ -251,7 +259,7 @@ export function Navbar() {
                               isActive ? "bg-slate-900 text-white" : "hover:bg-slate-100",
                             )}
                           >
-                            {g.title}
+                            {g.name}
                             <ChevronRight
                               className={cn("size-4 shrink-0", isActive ? "text-white/70" : "text-slate-400")}
                               aria-hidden="true"
@@ -270,18 +278,18 @@ export function Navbar() {
                           to={`/products/${activeGroup.slug}`}
                           className="text-xl font-extrabold text-slate-900 transition-colors hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                         >
-                          {activeGroup.title}
+                          {activeGroup.name}
                         </Link>
-                        <p className="mt-2 line-clamp-2 text-sm text-slate-600">{activeGroup.intro}</p>
+                        <p className="mt-2 line-clamp-2 text-sm text-slate-600">{activeGroup.description}</p>
                         <ul className="mt-5 grid grid-cols-2 gap-x-8 gap-y-1">
                           {activeGroup.items.map((item) => (
-                            <li key={item}>
+                            <li key={item.slug}>
                               <Link
-                                to={`/products/${activeGroup.slug}/${slugify(item)}`}
+                                to={`/products/${activeGroup.slug}/${item.slug}`}
                                 className="flex items-center gap-1.5 rounded-sm py-0.5 text-[15px] font-medium text-slate-900 outline-none transition-colors hover:text-blue-700 hover:underline focus-visible:ring-2 focus-visible:ring-blue-600"
                               >
                                 <span className="size-1 shrink-0 rounded-full bg-slate-400" aria-hidden="true" />
-                                {item}
+                                {item.name}
                               </Link>
                             </li>
                           ))}
@@ -290,7 +298,7 @@ export function Navbar() {
                           to={`/products/${activeGroup.slug}`}
                           className="group mt-6 inline-flex items-center gap-1.5 rounded-sm text-[13px] font-semibold text-slate-900 outline-none transition-colors hover:text-blue-700 hover:underline focus-visible:ring-2 focus-visible:ring-blue-600"
                         >
-                          View all {activeGroup.title}
+                          View all {activeGroup.name}
                           <ArrowRight
                             className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                             aria-hidden="true"
